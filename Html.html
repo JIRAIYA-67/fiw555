@@ -1,0 +1,1955 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1020">
+<meta name="description" content="เรียนรู้เครือข่ายคอมพิวเตอร์ผ่านโมเดล 3 มิติ การจำลองการส่งข้อมูล และแบบทดสอบ">
+<title>NETSPACE — เรียนรู้เครือข่ายแบบ Interactive</title>
+
+<style>
+/* ===================== THEME ===================== */
+:root {
+  color-scheme: dark;
+  --bg: #0b1020;
+  --surface: #111a2d;
+  --surface-2: #172238;
+  --text: #edf3ff;
+  --muted: #a3b1c9;
+  --line: #283550;
+  --accent: #63ddff;
+  --purple: #aa94ff;
+  --green: #69e1aa;
+  --nav: rgba(11,16,32,.9);
+  --shadow: 0 22px 70px rgba(0,0,0,.2);
+}
+
+html[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f4f7fc;
+  --surface: #ffffff;
+  --surface-2: #eaf0f9;
+  --text: #17243b;
+  --muted: #546780;
+  --line: #d5dfed;
+  --accent: #087594;
+  --purple: #6a4dc8;
+  --green: #14784f;
+  --nav: rgba(244,247,252,.92);
+  --shadow: 0 20px 55px rgba(40,66,105,.09);
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 95px; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  line-height: 1.65;
+}
+button, input, select { font: inherit; }
+button, a, input { -webkit-tap-highlight-color: transparent; }
+button { cursor: pointer; }
+button:disabled { cursor: default; opacity: .65; }
+a { color: inherit; text-decoration: none; }
+button:focus-visible, a:focus-visible,
+input:focus-visible, summary:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 4px;
+}
+button, input { color: var(--text); }
+[hidden] { display: none !important; }
+.container { width: min(1180px, calc(100% - 40px)); margin: auto; }
+section { scroll-margin-top: 90px; }
+h1, h2, h3, p { margin-top: 0; }
+h2 { font-size: clamp(27px, 4vw, 40px); line-height: 1.3; }
+h3 { line-height: 1.4; }
+.muted { color: var(--muted); }
+.eyebrow {
+  color: var(--accent);
+  font-size: 11px;
+  letter-spacing: .18em;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 11px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 11px;
+}
+.tag i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--green);
+}
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 20px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-2);
+  color: var(--text);
+  font-weight: 650;
+  font-size: 14px;
+  transition: transform .2s, box-shadow .2s;
+}
+.button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow);
+}
+.button.primary {
+  color: #082534;
+  background: linear-gradient(120deg, #83eaff, #71b7ff);
+  border: none;
+}
+.button.small { padding: 9px 13px; font-size: 12px; }
+.button.full { width: 100%; }
+.section-space { padding: 80px 0; }
+.section-head { margin-bottom: 28px; }
+.section-head h2 { margin: 10px 0 12px; }
+.section-head p { max-width: 640px; color: var(--muted); }
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: 15px;
+  z-index: 200;
+  background: var(--surface);
+  padding: 12px;
+}
+.skip-link:focus { top: 12px; }
+
+/* ===================== NAVIGATION ===================== */
+#scrollProgress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  width: 0;
+  z-index: 110;
+  background: linear-gradient(90deg, #62ddff, #aa94ff);
+}
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  border-bottom: 1px solid var(--line);
+  background: var(--nav);
+  backdrop-filter: blur(18px);
+}
+.nav {
+  min-height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; }
+.brand-mark {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  color: #072434;
+  background: linear-gradient(135deg, #6adfff, #af9aff);
+  font-weight: 900;
+}
+.brand strong { letter-spacing: .09em; font-size: 16px; }
+.nav-links { display: flex; gap: 23px; }
+.nav-links a { font-size: 13px; color: var(--muted); }
+.nav-links a:hover { color: var(--accent); }
+.nav-actions { display: flex; gap: 8px; }
+.icon-button {
+  min-width: 40px;
+  min-height: 40px;
+  padding: 8px 11px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+}
+#menuButton { display: none; }
+
+/* ===================== HERO ===================== */
+.hero {
+  position: relative;
+  overflow: hidden;
+  padding: 76px 0 40px;
+}
+.hero::before {
+  content: "";
+  position: absolute;
+  width: 600px;
+  height: 600px;
+  right: -150px;
+  top: -200px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #637aff22, transparent 65%);
+  pointer-events: none;
+}
+.hero-grid {
+  display: grid;
+  grid-template-columns: 1.08fr .92fr;
+  align-items: center;
+  gap: 40px;
+}
+.hero h1 {
+  margin: 22px 0;
+  font-size: clamp(36px, 5vw, 62px);
+  letter-spacing: -.035em;
+  line-height: 1.22;
+}
+.gradient-text {
+  background: linear-gradient(100deg, #43c2e8, #a48cff);
+  color: transparent;
+  background-clip: text;
+  -webkit-background-clip: text;
+}
+.hero-copy > p { max-width: 560px; color: var(--muted); }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+.hero-note { margin-top: 16px; font-size: 12px; color: var(--muted); }
+
+.network-art {
+  position: relative;
+  height: 420px;
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  background:
+    linear-gradient(#869ac50c 1px, transparent 1px),
+    linear-gradient(90deg, #869ac50c 1px, transparent 1px),
+    radial-gradient(circle at 50% 50%, #3f9fc522, transparent 68%),
+    var(--surface);
+  background-size: 28px 28px, 28px 28px, auto, auto;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.art-label {
+  position: absolute;
+  left: 22px;
+  top: 20px;
+  font-size: 10px;
+  letter-spacing: .16em;
+  color: var(--muted);
+}
+.orbit {
+  position: absolute;
+  width: 290px;
+  height: 290px;
+  top: 50%;
+  left: 50%;
+  margin: -145px;
+  border: 1px dashed #7192be40;
+  border-radius: 50%;
+  animation: spin 24s linear infinite;
+}
+.orbit::after {
+  content: "";
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  left: 50%;
+  top: -5px;
+  border-radius: 50%;
+  background: #63ddff;
+  box-shadow: 0 0 20px #63ddff;
+}
+.orbit.two {
+  width: 205px;
+  height: 205px;
+  margin: -102.5px;
+  animation-direction: reverse;
+  animation-duration: 18s;
+  border-style: solid;
+}
+.orbit.two::after { background: #aa94ff; box-shadow: 0 0 20px #aa94ff; }
+.art-core {
+  position: absolute;
+  width: 132px;
+  height: 110px;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%) rotate(-8deg);
+  display: grid;
+  place-content: center;
+  text-align: center;
+  border-radius: 24px;
+  background: linear-gradient(140deg, #283d59, #132238);
+  border: 1px solid #6d98be;
+  color: #e3f7ff;
+  box-shadow: 0 20px 50px #07101f55, inset 0 1px 0 #b6dcff40;
+}
+.art-core strong { font-size: 25px; letter-spacing: .04em; }
+.art-core small { font-size: 9px; letter-spacing: .18em; color: #88cbe1; }
+.art-chip {
+  position: absolute;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  font-size: 12px;
+  animation: float 5s ease-in-out infinite;
+}
+.art-chip.a { top: 82px; left: 25px; }
+.art-chip.b { top: 108px; right: 18px; animation-delay: -1s; }
+.art-chip.c { bottom: 77px; left: 28px; animation-delay: -2s; }
+.art-chip.d { bottom: 56px; right: 26px; animation-delay: -3s; }
+.art-bottom {
+  position: absolute;
+  bottom: 17px;
+  width: 100%;
+  text-align: center;
+  color: var(--muted);
+  font-size: 10px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes float { 50% { transform: translateY(-9px); } }
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-top: 40px;
+}
+.stat {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+}
+.stat strong { color: var(--accent); font-size: 34px; line-height: 1; }
+.stat span { color: var(--muted); font-size: 13px; }
+
+/* ===================== DEVICE CARDS ===================== */
+.catalog-tools {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+.filters { display: flex; flex-wrap: wrap; gap: 7px; }
+.filter {
+  padding: 9px 13px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 12px;
+}
+.filter[aria-pressed="true"] {
+  background: #5ed3fb;
+  color: #102d3f;
+  border-color: transparent;
+}
+.search {
+  min-width: 230px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--surface);
+}
+.result-count { margin-bottom: 17px; font-size: 12px; color: var(--muted); }
+.device-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+.device-card {
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  transition: transform .22s, border-color .22s, box-shadow .22s;
+}
+.device-card:hover {
+  transform: translateY(-6px);
+  border-color: var(--accent);
+  box-shadow: var(--shadow);
+}
+.device-icon {
+  width: 49px;
+  height: 49px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 20px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--surface-2);
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 850;
+  letter-spacing: .06em;
+}
+.device-card small { font-size: 10px; color: var(--purple); }
+.device-card h3 { font-size: 17px; margin: 5px 0 10px; }
+.device-card p { font-size: 12px; color: var(--muted); flex: 1; }
+.card-link {
+  padding: 7px 0 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  text-align: left;
+  font-size: 12px;
+}
+.empty {
+  padding: 30px;
+  border: 1px dashed var(--line);
+  border-radius: 14px;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* ===================== 3D LAB ===================== */
+.lab-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 295px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.stage {
+  position: relative;
+  min-width: 0;
+  height: 620px;
+  background: #e5ebf1;
+}
+#threeMount { position: absolute; inset: 0; }
+#threeMount canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+.stage-top {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  pointer-events: none;
+  color: #21354b;
+}
+.stage-top strong { display: block; font-size: 18px; }
+.stage-top span { font-size: 11px; color: #566e83; }
+.stage-controls {
+  position: absolute;
+  bottom: 18px;
+  left: 16px;
+  right: 16px;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.stage-controls > div { display: flex; flex-wrap: wrap; gap: 5px; }
+.stage-controls button {
+  border: 1px solid #ffffff;
+  border-radius: 8px;
+  background: #ffffffdc;
+  color: #203249;
+  padding: 9px 10px;
+  font-size: 11px;
+}
+#modelLoading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 30px;
+  background: #e5ebf1;
+  color: #415770;
+  text-align: center;
+  z-index: 2;
+}
+.lab-panel { padding: 22px; border-left: 1px solid var(--line); }
+.lab-panel h3 { font-size: 16px; }
+.range-heading { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; }
+.range-heading output { color: var(--accent); }
+input[type="range"] { width: 100%; accent-color: var(--accent); }
+.lab-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin: 12px 0 20px; }
+.lab-actions .button { font-size: 11px; padding: 9px 5px; }
+.lab-actions .button[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.parts-list { display: grid; gap: 6px; }
+.parts-list button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: var(--surface-2);
+  text-align: left;
+  font-size: 11px;
+}
+.parts-list button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+.parts-list i { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.part-info {
+  margin-top: 15px;
+  padding: 13px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.part-info h4 { margin: 0 0 6px; font-size: 13px; }
+.part-info p { margin: 0; color: var(--muted); font-size: 11px; }
+.lab-note { margin: 14px 0 0; font-size: 12px; color: var(--muted); }
+
+/* ===================== SIMULATION ===================== */
+.simulator {
+  padding: 26px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: var(--surface);
+}
+.sim-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+.sim-toolbar label { display: flex; align-items: center; gap: 10px; font-size: 12px; }
+.sim-toolbar input { width: 100px; }
+.network-route { position: relative; padding: 45px 4px; }
+.route-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 20px;
+}
+.route-node {
+  position: relative;
+  z-index: 2;
+  padding: 18px 5px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface-2);
+  text-align: center;
+}
+.route-node strong { display: block; font-size: 12px; }
+.route-node small { display: block; margin-top: 4px; font-size: 10px; color: var(--muted); }
+.route-node.active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px #65d6ff18;
+}
+.route-line {
+  position: absolute;
+  z-index: 0;
+  height: 2px;
+  transform-origin: 0 50%;
+  background: var(--line);
+}
+.packet {
+  position: absolute;
+  z-index: 4;
+  left: 0;
+  top: 0;
+  width: 11px;
+  height: 11px;
+  margin: -5.5px;
+  border-radius: 50%;
+  background: #50dfff;
+  box-shadow: 0 0 20px #3ee0ff;
+  pointer-events: none;
+}
+.sim-status {
+  padding: 17px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+.sim-status p { margin: 0; font-size: 13px; }
+.sim-status small { color: var(--muted); }
+.sim-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin-top: 15px; }
+.sim-footer span { color: var(--muted); font-size: 11px; }
+
+/* ===================== QUIZ ===================== */
+.quiz-layout { display: grid; grid-template-columns: .8fr 1.2fr; gap: 45px; align-items: start; }
+.quiz-intro h2 { margin-top: 12px; }
+.quiz-intro p { color: var(--muted); }
+.quiz-badge {
+  display: inline-flex;
+  padding: 12px 17px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  font-size: 13px;
+}
+.quiz-box { padding: 28px; border: 1px solid var(--line); border-radius: 22px; background: var(--surface); }
+.quiz-meta { display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; }
+.quiz-progress { height: 5px; margin: 15px 0 24px; overflow: hidden; background: var(--surface-2); border-radius: 8px; }
+.quiz-progress div { height: 100%; background: linear-gradient(90deg, #5bddff, #ab95ff); transition: width .3s; }
+#questionText { font-size: 19px; }
+.answers { display: grid; gap: 9px; }
+.answer {
+  padding: 13px 15px;
+  text-align: left;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-2);
+  font-size: 13px;
+}
+.answer:hover:not(:disabled) { border-color: var(--accent); }
+.answer.correct { border-color: #39bf82; background: #15915b20; opacity: 1; }
+.answer.wrong { border-color: #e17683; background: #d9516420; opacity: 1; }
+.quiz-feedback { margin: 16px 0; color: var(--muted); font-size: 13px; }
+.quiz-result { text-align: center; }
+.quiz-result strong { display: block; font-size: 60px; color: var(--accent); margin: 12px 0; }
+
+/* ===================== FAQ / FOOTER ===================== */
+.faq-grid { display: grid; grid-template-columns: .7fr 1.3fr; gap: 50px; }
+details { border-bottom: 1px solid var(--line); padding: 18px 0; }
+summary { cursor: pointer; font-weight: 650; font-size: 14px; }
+details p { margin: 12px 0 0; color: var(--muted); font-size: 13px; }
+footer { border-top: 1px solid var(--line); padding: 30px 0; }
+.footer-row { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+footer p { margin: 8px 0 0; font-size: 12px; color: var(--muted); }
+#backTop {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 30;
+  box-shadow: var(--shadow);
+}
+
+/* ===================== DIALOG ===================== */
+dialog {
+  width: min(540px, calc(100% - 30px));
+  max-height: 85vh;
+  padding: 28px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow);
+}
+dialog::backdrop { background: #050a18b8; backdrop-filter: blur(6px); }
+.dialog-top { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+dialog h2 { font-size: 27px; margin: 18px 0; }
+dialog p { color: var(--muted); font-size: 14px; }
+.dialog-example { padding: 15px; background: var(--surface-2); border-radius: 12px; margin-bottom: 20px; }
+.dialog-example strong { display: block; font-size: 12px; color: var(--accent); }
+.dialog-example p { margin: 6px 0 0; }
+
+/* ===================== RESPONSIVE ===================== */
+@media (max-width: 1050px) {
+  .nav-links { gap: 14px; }
+  .device-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hero-grid { gap: 25px; }
+  .hero h1 { font-size: 45px; }
+}
+@media (max-width: 850px) {
+  .nav { min-height: 67px; }
+  #menuButton { display: block; }
+  .nav-links {
+    display: none;
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 67px;
+    padding: 18px 24px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+    flex-direction: column;
+  }
+  .nav-links.open { display: flex; }
+  .hero { padding-top: 45px; }
+  .hero-grid { grid-template-columns: 1fr; }
+  .hero h1 { font-size: clamp(37px, 7vw, 55px); }
+  .network-art { height: 340px; }
+  .hero-copy > p { max-width: none; }
+  .lab-shell { grid-template-columns: 1fr; }
+  .stage { height: 520px; }
+  .lab-panel { border-left: 0; border-top: 1px solid var(--line); }
+  .parts-list { grid-template-columns: 1fr 1fr; }
+  .quiz-layout, .faq-grid { grid-template-columns: 1fr; gap: 25px; }
+  .route-grid { grid-template-columns: 1fr; gap: 22px; }
+  .route-node { padding: 10px 18px; display: flex; align-items: center; justify-content: space-between; }
+  .route-node small { margin: 0; }
+  .network-route { padding: 24px 6px; }
+}
+@media (max-width: 520px) {
+  .container { width: calc(100% - 28px); }
+  .section-space { padding: 55px 0; }
+  .stats { gap: 8px; }
+  .stat { padding: 16px 8px; display: block; text-align: center; }
+  .stat strong { font-size: 27px; display: block; }
+  .stat span { font-size: 10px; display: block; margin-top: 8px; }
+  .device-grid { gap: 10px; }
+  .device-card { padding: 16px; }
+  .device-card h3 { font-size: 15px; }
+  .device-card p { font-size: 11px; }
+  .search { width: 100%; }
+  .stage { height: 460px; }
+  .stage-controls button { font-size: 10px; padding: 8px; }
+  .simulator, .quiz-box { padding: 19px; }
+  .art-chip { padding: 9px 10px; font-size: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+</style>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+
+<body>
+<a href="#main" class="skip-link">ข้ามไปยังเนื้อหา</a>
+<div id="scrollProgress" aria-hidden="true"></div>
+
+<header class="site-header">
+  <nav class="nav container" aria-label="เมนูหลัก">
+    <a href="#home" class="brand">
+      <span class="brand-mark" aria-hidden="true">N</span>
+      <strong>NETSPACE</strong>
+    </a>
+    <div class="nav-links" id="navLinks">
+      <a href="#devices">อุปกรณ์</a>
+      <a href="#lab">ห้องทดลอง 3D</a>
+      <a href="#simulation">การส่งข้อมูล</a>
+      <a href="#quiz">แบบทดสอบ</a>
+      <a href="#faq">คำถามน่ารู้</a>
+    </div>
+    <div class="nav-actions">
+      <button class="icon-button" id="themeButton" aria-label="เปลี่ยนเป็นโหมดสว่าง">สว่าง</button>
+      <button class="icon-button" id="menuButton" aria-expanded="false" aria-controls="navLinks">เมนู</button>
+    </div>
+  </nav>
+</header>
+
+<main id="main">
+  <!-- HERO -->
+  <section class="hero" id="home">
+    <div class="container">
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <span class="tag"><i></i> INTERACTIVE LEARNING EXPERIENCE</span>
+          <h1>โลกของเครือข่าย<br><span class="gradient-text">เรียนรู้ให้เห็นภาพ</span></h1>
+          <p>
+            อินเทอร์เน็ตเชื่อมทุกอย่างเข้าด้วยกันได้อย่างไร?
+            มาทำความรู้จักอุปกรณ์ หมุนดูภายในเราเตอร์
+            และทดลองติดตามการเดินทางของข้อมูลด้วยตัวคุณเอง
+          </p>
+          <div class="hero-actions">
+            <a href="#lab" class="button primary">เริ่มสำรวจ 3 มิติ →</a>
+            <a href="#devices" class="button">รู้จักอุปกรณ์</a>
+          </div>
+          <div class="hero-note">ไม่ต้องสมัครสมาชิก · เรียนรู้ผ่านแบบจำลอง · ใช้งานบนมือถือได้</div>
+        </div>
+
+        <div class="network-art" aria-hidden="true">
+          <div class="art-label">NETWORK / CONNECTED IDEAS</div>
+          <div class="orbit"></div>
+          <div class="orbit two"></div>
+          <div class="art-core"><strong>Wi-Fi</strong><small>EXPLORE THE NETWORK</small></div>
+          <div class="art-chip a">Router · เลือกเส้นทาง</div>
+          <div class="art-chip b">Switch · เชื่อมอุปกรณ์</div>
+          <div class="art-chip c">LAN · เครือข่ายภายใน</div>
+          <div class="art-chip d">Data · การรับส่งข้อมูล</div>
+          <div class="art-bottom">ภาพประกอบแนวคิดเครือข่าย</div>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><strong>8</strong><span>ประเภทอุปกรณ์<br>พร้อมคำอธิบาย</span></div>
+        <div class="stat"><strong>3</strong><span>กิจกรรมเรียนรู้<br>3D · จำลอง · ทดสอบ</span></div>
+        <div class="stat"><strong>5</strong><span>คำถามทบทวน<br>พร้อมเฉลย</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DEVICE CATALOG -->
+  <section class="section-space" id="devices">
+    <div class="container">
+      <div class="section-head">
+        <div class="eyebrow">01 / DEVICE LIBRARY</div>
+        <h2>รู้จักเบื้องหลังทุกการเชื่อมต่อ</h2>
+        <p>อุปกรณ์แต่ละชนิดทำหน้าที่ต่างกัน ลองเลือกหมวดหมู่หรือค้นหาอุปกรณ์ที่คุณสนใจ</p>
+      </div>
+
+      <div class="catalog-tools">
+        <div class="filters" aria-label="หมวดหมู่อุปกรณ์">
+          <button class="filter" data-filter="all" aria-pressed="true">ทั้งหมด</button>
+          <button class="filter" data-filter="forward" aria-pressed="false">ส่งต่อข้อมูล</button>
+          <button class="filter" data-filter="wireless" aria-pressed="false">ไร้สาย</button>
+          <button class="filter" data-filter="connect" aria-pressed="false">การเชื่อมต่อ</button>
+          <button class="filter" data-filter="security" aria-pressed="false">ความปลอดภัย</button>
+        </div>
+        <input class="search" id="deviceSearch" type="search"
+               aria-label="ค้นหาอุปกรณ์" placeholder="ค้นหา เช่น Router, สายแลน…">
+      </div>
+
+      <div class="result-count" id="resultCount" role="status"></div>
+      <div class="device-grid" id="deviceGrid"></div>
+      <div class="empty" id="emptyState" hidden>ไม่พบอุปกรณ์ ลองเปลี่ยนคำค้นหาหรือหมวดหมู่</div>
+    </div>
+  </section>
+
+  <!-- 3D LAB -->
+  <section class="section-space" id="lab">
+    <div class="container">
+      <div class="section-head">
+        <div class="eyebrow">02 / INTERACTIVE 3D LAB</div>
+        <h2>เปิดดูข้างใน โดยไม่ต้องแกะจริง</h2>
+        <p>ลากเพื่อหมุน เลื่อนล้อเมาส์หรือใช้สองนิ้วเพื่อซูม และเลือกชิ้นส่วนเพื่อเรียนรู้หน้าที่</p>
+      </div>
+
+      <div class="lab-shell">
+        <div class="stage">
+          <div id="threeMount"></div>
+          <div class="stage-top">
+            <strong>Wi-Fi Router</strong>
+            <span>โมเดลจำลองเพื่อการศึกษา / 7 กลุ่มชิ้นส่วน</span>
+          </div>
+          <div class="stage-controls">
+            <div>
+              <button id="viewHome">มุมเริ่มต้น</button>
+              <button id="viewTop">ด้านบน</button>
+              <button id="viewRear">ด้านพอร์ต</button>
+            </div>
+            <div>
+              <button id="zoomIn" aria-label="ซูมเข้า">+</button>
+              <button id="zoomOut" aria-label="ซูมออก">−</button>
+            </div>
+          </div>
+          <div id="modelLoading" role="status">กำลังโหลดห้องทดลอง 3 มิติ…</div>
+        </div>
+
+        <div class="lab-panel">
+          <h3>สำรวจโครงสร้าง</h3>
+          <div class="range-heading">
+            <label for="explodeRange">แยกชิ้นส่วน</label>
+            <output id="explodeValue" for="explodeRange">0%</output>
+          </div>
+          <input id="explodeRange" type="range" min="0" max="100" value="0">
+          <button id="explodeButton" class="button primary full small">แยกชิ้นส่วน</button>
+
+          <div class="lab-actions">
+            <button id="xrayButton" class="button" aria-pressed="false">มองทะลุ</button>
+            <button id="rotateButton" class="button" aria-pressed="false">หมุนอัตโนมัติ</button>
+          </div>
+
+          <div class="parts-list" id="partsList"></div>
+
+          <div class="part-info" aria-live="polite">
+            <h4 id="partName">ฝาครอบตัวเครื่อง</h4>
+            <p id="partInfo">เลือกชิ้นส่วนจากรายการ หรือคลิกบนโมเดล</p>
+          </div>
+        </div>
+      </div>
+      <p class="lab-note">
+        โมเดลแสดงรูปทรงและตำแหน่งโดยประมาณ ไม่ใช่เราเตอร์รุ่นใดโดยเฉพาะ
+        การแยกชิ้นส่วนเป็นภาพอธิบาย ไม่ใช่คู่มือถอดอุปกรณ์จริง
+      </p>
+    </div>
+  </section>
+
+  <!-- NETWORK SIMULATION -->
+  <section class="section-space" id="simulation">
+    <div class="container">
+      <div class="section-head">
+        <div class="eyebrow">03 / PACKET JOURNEY</div>
+        <h2>ข้อมูลเดินทางไปไหนบ้าง?</h2>
+        <p>กดส่งข้อมูลเพื่อดูเส้นทางตัวอย่างจากโน้ตบุ๊กไปยังเซิร์ฟเวอร์ และการตอบกลับ</p>
+      </div>
+
+      <div class="simulator">
+        <div class="sim-toolbar">
+          <button id="sendPacket" class="button primary">ส่งข้อมูลจำลอง →</button>
+          <label for="packetSpeed">
+            ความเร็วภาพเคลื่อนไหว
+            <input id="packetSpeed" type="range" min="1" max="3" step="1" value="2">
+          </label>
+        </div>
+
+        <div class="network-route" id="networkRoute">
+          <div class="route-grid" id="routeGrid">
+            <button class="route-node" data-node="0"><strong>Notebook</strong><small>อุปกรณ์ต้นทาง</small></button>
+            <button class="route-node" data-node="1"><strong>Access Point</strong><small>เชื่อมผ่าน Wi-Fi</small></button>
+            <button class="route-node" data-node="2"><strong>Switch</strong><small>เครือข่ายภายใน</small></button>
+            <button class="route-node" data-node="3"><strong>Router</strong><small>เชื่อมต่างเครือข่าย</small></button>
+            <button class="route-node" data-node="4"><strong>Internet</strong><small>เครือข่ายระหว่างทาง</small></button>
+            <button class="route-node" data-node="5"><strong>Server</strong><small>ปลายทางบริการ</small></button>
+          </div>
+          <div id="packet" class="packet" hidden aria-hidden="true"></div>
+        </div>
+
+        <div class="sim-status" aria-live="polite">
+          <p id="packetStatus">พร้อมทดลองส่งข้อมูล</p>
+          <small id="nodeDescription">คลิกที่อุปกรณ์แต่ละจุดเพื่อดูหน้าที่</small>
+        </div>
+        <div class="sim-footer">
+          <span>รอบจำลองสำเร็จ: <strong id="packetCount">0</strong></span>
+          <span>ภาพจำลองเส้นทางอย่างย่อ ไม่ได้ส่งหรือวัดข้อมูลเครือข่ายจริง</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- QUIZ -->
+  <section class="section-space" id="quiz">
+    <div class="container quiz-layout">
+      <div class="quiz-intro">
+        <div class="eyebrow">04 / QUICK CHALLENGE</div>
+        <h2>ลองทดสอบ<br><span class="gradient-text">ความเข้าใจกันหน่อย</span></h2>
+        <p>คำถามสั้น ๆ 5 ข้อ พร้อมคำอธิบายหลังตอบ ผิดได้ เรียนรู้ได้ และลองใหม่ได้เสมอ</p>
+        <div class="quiz-badge">คะแนนสูงสุดในเบราว์เซอร์นี้: <strong id="bestScore">0</strong>&nbsp;/ 5</div>
+      </div>
+
+      <div class="quiz-box">
+        <div id="quizPlay">
+          <div class="quiz-meta">
+            <span id="questionNumber"></span>
+            <span id="currentScore"></span>
+          </div>
+          <div class="quiz-progress"><div id="quizProgress"></div></div>
+          <h3 id="questionText"></h3>
+          <div class="answers" id="answers"></div>
+          <p class="quiz-feedback" id="quizFeedback" aria-live="polite"></p>
+          <button class="button primary" id="nextQuestion" hidden>ข้อถัดไป →</button>
+        </div>
+
+        <div class="quiz-result" id="quizResult" hidden aria-live="polite">
+          <div class="eyebrow">CHALLENGE COMPLETE</div>
+          <strong id="finalScore"></strong>
+          <h3 id="resultTitle"></h3>
+          <p class="muted">กลับไปสำรวจอุปกรณ์ แล้วลองใหม่เพื่อทบทวนได้</p>
+          <button class="button primary" id="restartQuiz">ทำแบบทดสอบอีกครั้ง</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section-space" id="faq">
+    <div class="container faq-grid">
+      <div class="section-head">
+        <div class="eyebrow">05 / GOOD TO KNOW</div>
+        <h2>คำถามที่หลายคนสงสัย</h2>
+        <p>แยกความหมายที่คล้ายกันให้ชัดขึ้น</p>
+      </div>
+      <div>
+        <details open>
+          <summary>Wi-Fi กับอินเทอร์เน็ตเหมือนกันไหม?</summary>
+          <p>ไม่เหมือนกัน Wi-Fi เป็นการเชื่อมต่อเครือข่ายแบบไร้สาย ส่วนอินเทอร์เน็ตเป็นเครือข่ายที่เชื่อมโยงเครือข่ายจำนวนมาก คุณอาจเชื่อมต่อ Wi-Fi ได้ แต่เข้าอินเทอร์เน็ตไม่ได้</p>
+        </details>
+        <details>
+          <summary>Router กับ Switch ต่างกันอย่างไร?</summary>
+          <p>Router ส่งต่อข้อมูลระหว่างเครือข่าย ส่วน Switch แบบ Layer 2 โดยทั่วไปเชื่อมอุปกรณ์ใน LAN และส่งต่อเฟรมตาม MAC Address สวิตช์บางรุ่นมีความสามารถ Layer 3 เพิ่มเติม</p>
+        </details>
+        <details>
+          <summary>ทำไมอุปกรณ์ที่บ้านมีเพียงกล่องเดียว?</summary>
+          <p>อุปกรณ์จากผู้ให้บริการอาจรวมหลายหน้าที่ เช่น ONT, Router, Switch และ Access Point ไว้ในเครื่องเดียว ไม่จำเป็นต้องมีอุปกรณ์แยกทุกชนิด</p>
+        </details>
+        <details>
+          <summary>เสาอากาศมากกว่า แปลว่าเร็วกว่าเสมอไหม?</summary>
+          <p>ไม่เสมอไป ความเร็วขึ้นอยู่กับมาตรฐาน Wi-Fi ความสามารถของอุปกรณ์ทั้งสองฝั่ง ย่านความถี่ ช่องสัญญาณ ระยะทาง สิ่งกีดขวาง และสัญญาณรบกวนด้วย</p>
+        </details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="container footer-row">
+    <div>
+      <a class="brand" href="#home"><span class="brand-mark">N</span><strong>NETSPACE</strong></a>
+      <p>เว็บไซต์เพื่อการศึกษาเรื่องอุปกรณ์และเครือข่ายคอมพิวเตอร์</p>
+    </div>
+    <p>เรียนรู้ · ทดลอง · เข้าใจ<br>คะแนนและธีมบันทึกเฉพาะในเบราว์เซอร์นี้เมื่อรองรับ</p>
+  </div>
+</footer>
+
+<button class="icon-button" id="backTop" aria-label="กลับขึ้นด้านบน" hidden>↑</button>
+
+<dialog id="deviceDialog" aria-labelledby="dialogTitle">
+  <div class="dialog-top">
+    <span class="eyebrow" id="dialogEnglish"></span>
+    <button class="icon-button" id="closeDialog" aria-label="ปิดรายละเอียด">×</button>
+  </div>
+  <h2 id="dialogTitle"></h2>
+  <p id="dialogDescription"></p>
+  <div class="dialog-example">
+    <strong>ตัวอย่างการใช้งาน</strong>
+    <p id="dialogExample"></p>
+  </div>
+  <p id="dialogNote"></p>
+  <button class="button primary" id="dialogLab" hidden>ดูโมเดลเราเตอร์ 3 มิติ →</button>
+</dialog>
+
+<!-- ===================== WEBSITE INTERACTIONS ===================== -->
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const storage = {
+    get(key, fallback) {
+      try { return localStorage.getItem(key) ?? fallback; }
+      catch { return fallback; }
+    },
+    set(key, value) {
+      try { localStorage.setItem(key, String(value)); } catch {}
+    }
+  };
+
+  // Theme
+  function setTheme(theme) {
+    document.documentElement.dataset.theme = theme;
+    const dark = theme === "dark";
+    $("themeButton").textContent = dark ? "สว่าง" : "มืด";
+    $("themeButton").setAttribute(
+      "aria-label", dark ? "เปลี่ยนเป็นโหมดสว่าง" : "เปลี่ยนเป็นโหมดมืด"
+    );
+    document.querySelector('meta[name="theme-color"]').content =
+      dark ? "#0b1020" : "#f4f7fc";
+    storage.set("netspace-theme", theme);
+  }
+
+  setTheme(storage.get("netspace-theme", "dark") === "light" ? "light" : "dark");
+
+  $("themeButton").onclick = () => {
+    setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+  };
+
+  // Mobile menu
+  $("menuButton").onclick = () => {
+    const open = $("navLinks").classList.toggle("open");
+    $("menuButton").setAttribute("aria-expanded", String(open));
+  };
+
+  $("navLinks").querySelectorAll("a").forEach(a => {
+    a.onclick = () => {
+      $("navLinks").classList.remove("open");
+      $("menuButton").setAttribute("aria-expanded", "false");
+    };
+  });
+
+  function updateScroll() {
+    const max = document.documentElement.scrollHeight - innerHeight;
+    $("scrollProgress").style.width = `${max > 0 ? scrollY / max * 100 : 0}%`;
+    $("backTop").hidden = scrollY < 600;
+  }
+  addEventListener("scroll", updateScroll, { passive: true });
+  addEventListener("resize", updateScroll);
+  updateScroll();
+
+  $("backTop").onclick = () => {
+    window.scrollTo({ top: 0, behavior: reducedMotion ? "auto" : "smooth" });
+  };
+
+  // Device catalog
+  const devices = [
+    {
+      id: "router", icon: "RT", name: "เราเตอร์", en: "Router",
+      category: "forward",
+      short: "เลือกเส้นทางและส่งข้อมูลระหว่างเครือข่าย",
+      detail: "Router ใช้เชื่อมต่อเครือข่ายต่าง ๆ และส่งต่อแพ็กเก็ตตามข้อมูลเส้นทาง เช่น เชื่อม LAN ภายในบ้านกับเครือข่ายของผู้ให้บริการ",
+      example: "เราเตอร์ในบ้านที่เชื่อมอุปกรณ์หลายเครื่องออกสู่อินเทอร์เน็ต",
+      note: "เราเตอร์สำหรับบ้านมักรวม Switch และ Access Point ไว้ด้วย"
+    },
+    {
+      id: "switch", icon: "SW", name: "สวิตช์", en: "Switch",
+      category: "forward",
+      short: "เชื่อมอุปกรณ์หลายเครื่องภายในเครือข่าย LAN",
+      detail: "Switch แบบ Layer 2 เรียนรู้ MAC Address เพื่อส่งต่อเฟรมไปยังพอร์ตที่เหมาะสม เฟรมบางประเภทจะถูกส่งออกหลายพอร์ต",
+      example: "เชื่อมคอมพิวเตอร์ เครื่องพิมพ์ และ Access Point ภายในสำนักงาน",
+      note: "สวิตช์ Layer 3 บางรุ่นสามารถทำหน้าที่ส่งต่อข้อมูลระหว่างเครือข่ายได้"
+    },
+    {
+      id: "ap", icon: "AP", name: "จุดกระจาย Wi-Fi", en: "Access Point",
+      category: "wireless",
+      short: "ให้อุปกรณ์ไร้สายเข้าถึงเครือข่าย",
+      detail: "Access Point รับและส่งข้อมูลกับอุปกรณ์ผ่าน Wi-Fi โดยทั่วไปเชื่อมต่อกับเครือข่ายแบบใช้สายเพื่อให้เข้าถึงทรัพยากรในเครือข่าย",
+      example: "จุดกระจาย Wi-Fi ตามห้องเรียนหรือชั้นต่าง ๆ ในสำนักงาน",
+      note: "การมีสัญญาณ Wi-Fi ไม่ได้ยืนยันว่าเชื่อมต่ออินเทอร์เน็ตสำเร็จ"
+    },
+    {
+      id: "modem", icon: "ON", name: "โมเด็ม / ONT", en: "Modem / ONT",
+      category: "connect",
+      short: "อุปกรณ์รับบริการตามเทคโนโลยีของผู้ให้บริการ",
+      detail: "Modem ใช้กับระบบบริการ เช่น DSL หรือเคเบิล ส่วน ONT เป็นอุปกรณ์ปลายทางของโครงข่ายไฟเบอร์แบบ PON ทั้งสองเป็นคนละประเภท",
+      example: "ONT ที่ติดตั้งในบ้านเพื่อรับบริการอินเทอร์เน็ตไฟเบอร์",
+      note: "อุปกรณ์จากผู้ให้บริการอาจรวมหน้าที่เราเตอร์และ Wi-Fi ไว้ด้วย"
+    },
+    {
+      id: "nic", icon: "NIC", name: "อะแดปเตอร์เครือข่าย", en: "Network Interface",
+      category: "connect",
+      short: "ส่วนเชื่อมต่อเครือข่ายของคอมพิวเตอร์",
+      detail: "NIC หรืออะแดปเตอร์เครือข่ายทำให้อุปกรณ์รับส่งข้อมูลกับเครือข่ายได้ มีทั้งแบบ Ethernet และแบบ Wi-Fi",
+      example: "พอร์ต LAN ในคอมพิวเตอร์ หรืออะแดปเตอร์ Wi-Fi แบบ USB",
+      note: "ความเร็วที่ใช้งานได้ขึ้นอยู่กับอะแดปเตอร์และอุปกรณ์ที่เชื่อมต่อร่วมกัน"
+    },
+    {
+      id: "cable", icon: "LAN", name: "สายสัญญาณ", en: "Network Media",
+      category: "connect",
+      short: "สื่อกลางที่พาข้อมูลไปยังอุปกรณ์ปลายทาง",
+      detail: "สายคู่บิดเกลียว เช่น Cat5e และ Cat6 ใช้สัญญาณไฟฟ้า ส่วนใยแก้วนำแสงใช้แสงเป็นตัวนำส่งข้อมูล",
+      example: "สายแลนจากคอมพิวเตอร์ไปยังสวิตช์ หรือสายไฟเบอร์ระหว่างอาคาร",
+      note: "ชนิดสาย ระยะทาง หัวต่อ และอุปกรณ์ปลายทางมีผลต่อการเชื่อมต่อ"
+    },
+    {
+      id: "firewall", icon: "FW", name: "ไฟร์วอลล์", en: "Firewall",
+      category: "security",
+      short: "ควบคุมการรับส่งข้อมูลตามกฎความปลอดภัย",
+      detail: "Firewall ตรวจสอบและอนุญาตหรือปิดกั้นการรับส่งข้อมูลตามกฎที่ตั้งไว้ มีทั้งแบบซอฟต์แวร์และอุปกรณ์เฉพาะ",
+      example: "ควบคุมการเข้าถึงบริการของเครือข่ายองค์กร",
+      note: "ไฟร์วอลล์ไม่สามารถป้องกันภัยคุกคามได้ทุกชนิด ต้องใช้ร่วมกับมาตรการอื่น"
+    },
+    {
+      id: "hub", icon: "HB", name: "ฮับ", en: "Hub",
+      category: "forward",
+      short: "อุปกรณ์รุ่นเก่าที่ทวนสัญญาณไปยังพอร์ตอื่น",
+      detail: "Hub ส่งสัญญาณที่ได้รับออกไปยังพอร์ตอื่น โดยไม่เลือกปลายทางตาม MAC Address แบบสวิตช์",
+      example: "ศึกษาหลักการของเครือข่าย Ethernet รุ่นเก่า",
+      note: "เครือข่ายสมัยใหม่โดยทั่วไปใช้ Switch แทน Hub"
+    }
+  ];
+
+  let category = "all";
+
+  function renderDevices() {
+    const query = $("deviceSearch").value.trim().toLowerCase();
+    const filtered = devices.filter(d =>
+      (category === "all" || d.category === category) &&
+      `${d.name} ${d.en} ${d.short} ${d.detail}`.toLowerCase().includes(query)
+    );
+
+    $("deviceGrid").innerHTML = filtered.map(d => `
+      <article class="device-card">
+        <div class="device-icon" aria-hidden="true">${d.icon}</div>
+        <small>${d.en}</small>
+        <h3>${d.name}</h3>
+        <p>${d.short}</p>
+        <button class="card-link" data-device="${d.id}"
+                aria-label="อ่านรายละเอียด${d.name}">อ่านรายละเอียด ↗</button>
+      </article>
+    `).join("");
+
+    $("resultCount").textContent = `แสดง ${filtered.length} จาก ${devices.length} ประเภท`;
+    $("emptyState").hidden = filtered.length > 0;
+  }
+
+  document.querySelectorAll(".filter").forEach(button => {
+    button.onclick = () => {
+      category = button.dataset.filter;
+      document.querySelectorAll(".filter").forEach(b =>
+        b.setAttribute("aria-pressed", String(b === button))
+      );
+      renderDevices();
+    };
+  });
+
+  $("deviceSearch").oninput = renderDevices;
+  renderDevices();
+
+  $("deviceGrid").onclick = event => {
+    const button = event.target.closest("[data-device]");
+    if (!button) return;
+    const d = devices.find(item => item.id === button.dataset.device);
+    $("dialogEnglish").textContent = d.en;
+    $("dialogTitle").textContent = d.name;
+    $("dialogDescription").textContent = d.detail;
+    $("dialogExample").textContent = d.example;
+    $("dialogNote").textContent = d.note;
+    $("dialogLab").hidden = d.id !== "router";
+    $("deviceDialog").showModal();
+  };
+
+  $("closeDialog").onclick = () => $("deviceDialog").close();
+
+  $("deviceDialog").addEventListener("click", event => {
+    if (event.target !== $("deviceDialog")) return;
+    const r = $("deviceDialog").getBoundingClientRect();
+    if (event.clientX < r.left || event.clientX > r.right ||
+        event.clientY < r.top || event.clientY > r.bottom) {
+      $("deviceDialog").close();
+    }
+  });
+
+  $("dialogLab").onclick = () => {
+    $("deviceDialog").close();
+    $("lab").scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth" });
+  };
+
+  // Network simulation
+  const nodes = [...document.querySelectorAll(".route-node")];
+  const nodeDetails = [
+    "โน้ตบุ๊กสร้างคำขอ และส่งข้อมูลผ่านอะแดปเตอร์ Wi-Fi",
+    "Access Point เชื่อมอุปกรณ์ไร้สายเข้ากับเครือข่ายภายใน",
+    "Switch ส่งต่อเฟรมภายใน LAN ไปยังพอร์ตที่เกี่ยวข้อง",
+    "Router ส่งต่อแพ็กเก็ตไปยังเครือข่ายปลายทางตามเส้นทางที่ทราบ",
+    "ข้อมูลผ่านหลายเครือข่ายและอุปกรณ์ระหว่างทาง ภาพนี้ย่อเป็นจุดเดียว",
+    "เซิร์ฟเวอร์รับคำขอและส่งข้อมูลตอบกลับ"
+  ];
+  const route = $("networkRoute");
+  let sending = false;
+  let completed = 0;
+
+  function nodeCenter(index) {
+    const a = route.getBoundingClientRect();
+    const b = nodes[index].getBoundingClientRect();
+    return { x: b.left - a.left + b.width / 2, y: b.top - a.top + b.height / 2 };
+  }
+
+  function drawConnections() {
+    route.querySelectorAll(".route-line").forEach(line => line.remove());
+    for (let i = 0; i < nodes.length - 1; i++) {
+      const a = nodeCenter(i), b = nodeCenter(i + 1);
+      const line = document.createElement("div");
+      line.className = "route-line";
+      line.setAttribute("aria-hidden", "true");
+      line.style.left = `${a.x}px`;
+      line.style.top = `${a.y}px`;
+      line.style.width = `${Math.hypot(b.x - a.x, b.y - a.y)}px`;
+      line.style.transform = `rotate(${Math.atan2(b.y - a.y, b.x - a.x)}rad)`;
+      route.prepend(line);
+    }
+  }
+
+  new ResizeObserver(drawConnections).observe($("routeGrid"));
+
+  function activateNode(index) {
+    nodes.forEach((n, i) => n.classList.toggle("active", i === index));
+    $("nodeDescription").textContent = nodeDetails[index];
+  }
+
+  nodes.forEach((node, index) => {
+    node.onclick = () => {
+      if (sending) return;
+      activateNode(index);
+      $("packetStatus").textContent = node.querySelector("strong").textContent;
+    };
+  });
+
+  const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+  $("sendPacket").onclick = async () => {
+    if (sending) return;
+    sending = true;
+    $("sendPacket").disabled = true;
+    $("sendPacket").textContent = "กำลังจำลอง…";
+    const packet = $("packet");
+    const path = [0, 1, 2, 3, 4, 5, 4, 3, 2, 1, 0];
+    packet.hidden = false;
+
+    for (let step = 0; step < path.length; step++) {
+      const index = path[step];
+      const point = nodeCenter(index);
+      const duration = reducedMotion ? 120 : 660 / Number($("packetSpeed").value);
+
+      packet.style.transition = step === 0 || reducedMotion
+        ? "none" : `transform ${duration}ms linear`;
+      packet.style.transform = `translate(${point.x}px, ${point.y}px)`;
+      packet.style.background = step > 5 ? "#af95ff" : "#50dfff";
+
+      activateNode(index);
+      $("packetStatus").textContent =
+        `${step > 5 ? "ข้อมูลตอบกลับ" : "ข้อมูลขาไป"}: ${nodes[index].querySelector("strong").textContent}`;
+
+      await sleep(duration);
+    }
+
+    completed++;
+    $("packetCount").textContent = completed;
+    $("packetStatus").textContent = "จำลองสำเร็จ: ต้นทางได้รับข้อมูลตอบกลับแล้ว";
+    $("nodeDescription").textContent =
+      "เครือข่ายจริงอาจใช้เส้นทางขาไปและขากลับต่างกัน และมีขั้นตอนเพิ่มเติม";
+    packet.hidden = true;
+    nodes.forEach(n => n.classList.remove("active"));
+    $("sendPacket").disabled = false;
+    $("sendPacket").textContent = "ส่งข้อมูลจำลองอีกครั้ง →";
+    sending = false;
+  };
+
+  // Quiz
+  const questions = [
+    {
+      q: "อุปกรณ์ใดมีหน้าที่หลักในการส่งต่อข้อมูลระหว่างเครือข่าย?",
+      choices: ["Router", "สายแลน", "Hub", "อะแดปเตอร์ USB ทั่วไป"],
+      correct: 0,
+      explanation: "Router เชื่อมต่อเครือข่ายและเลือกเส้นทางส่งต่อแพ็กเก็ต"
+    },
+    {
+      q: "Switch แบบ Layer 2 ใช้ข้อมูลใดเป็นหลักในการส่งต่อเฟรม?",
+      choices: ["ชื่อผู้ใช้งาน", "MAC Address", "ชื่อเว็บไซต์", "รหัสผ่าน Wi-Fi"],
+      correct: 1,
+      explanation: "Switch แบบ Layer 2 เรียนรู้ MAC Address เพื่อจับคู่กับพอร์ต"
+    },
+    {
+      q: "อุปกรณ์ใดทำหน้าที่ให้บริการการเชื่อมต่อ Wi-Fi?",
+      choices: ["สายใยแก้วนำแสง", "Hub", "Access Point", "เครื่องพิมพ์ทุกชนิด"],
+      correct: 2,
+      explanation: "Access Point ให้อุปกรณ์ไร้สายเชื่อมต่อเข้ากับเครือข่ายผ่าน Wi-Fi"
+    },
+    {
+      q: "ข้อใดอธิบาย Firewall ได้เหมาะสมที่สุด?",
+      choices: [
+        "ทำให้อินเทอร์เน็ตเร็วขึ้นเสมอ",
+        "ป้องกันภัยคุกคามได้ทุกชนิด",
+        "ใช้แทนสายสัญญาณ",
+        "ควบคุมการรับส่งข้อมูลตามกฎ"
+      ],
+      correct: 3,
+      explanation: "Firewall อนุญาตหรือปิดกั้นการรับส่งข้อมูลตามกฎ แต่ไม่ใช่การป้องกันที่ครอบคลุมทุกภัย"
+    },
+    {
+      q: "เชื่อมต่อ Wi-Fi สำเร็จ หมายความว่าใช้อินเทอร์เน็ตได้เสมอหรือไม่?",
+      choices: [
+        "ได้เสมอ",
+        "ไม่เสมอ เพราะ Wi-Fi และการเชื่อมต่ออินเทอร์เน็ตเป็นคนละส่วน",
+        "ได้เฉพาะโทรศัพท์",
+        "ขึ้นอยู่กับสีของเราเตอร์"
+      ],
+      correct: 1,
+      explanation: "อุปกรณ์อาจเชื่อมต่อ Wi-Fi ภายใน LAN ได้ แม้การเชื่อมต่ออินเทอร์เน็ตของเครือข่ายมีปัญหา"
+    }
+  ];
+
+  let questionIndex = 0, score = 0, answered = false;
+  let best = Math.max(0, Math.min(5, Number(storage.get("netspace-best", 0)) || 0));
+  $("bestScore").textContent = best;
+
+  function renderQuestion() {
+    answered = false;
+    const q = questions[questionIndex];
+    $("questionNumber").textContent = `ข้อ ${questionIndex + 1} / ${questions.length}`;
+    $("currentScore").textContent = `คะแนน ${score}`;
+    $("quizProgress").style.width = `${questionIndex / questions.length * 100}%`;
+    $("questionText").textContent = q.q;
+    $("answers").replaceChildren();
+    $("quizFeedback").textContent = "";
+    $("nextQuestion").hidden = true;
+
+    q.choices.forEach((text, index) => {
+      const button = document.createElement("button");
+      button.className = "answer";
+      button.textContent = `${String.fromCharCode(65 + index)}. ${text}`;
+      button.onclick = () => answer(index);
+      $("answers").appendChild(button);
+    });
+  }
+
+  function answer(index) {
+    if (answered) return;
+    answered = true;
+    const q = questions[questionIndex];
+    const correct = index === q.correct;
+    if (correct) score++;
+
+    [...$("answers").children].forEach((button, i) => {
+      button.disabled = true;
+      if (i === q.correct) button.classList.add("correct");
+      if (i === index && !correct) button.classList.add("wrong");
+    });
+
+    $("currentScore").textContent = `คะแนน ${score}`;
+    $("quizProgress").style.width = `${(questionIndex + 1) / questions.length * 100}%`;
+    $("quizFeedback").textContent =
+      `${correct ? "ถูกต้อง! " : "ยังไม่ถูก — "}${q.explanation}`;
+    $("nextQuestion").textContent =
+      questionIndex === questions.length - 1 ? "ดูผลคะแนน →" : "ข้อถัดไป →";
+    $("nextQuestion").hidden = false;
+  }
+
+  $("nextQuestion").onclick = () => {
+    questionIndex++;
+    if (questionIndex < questions.length) {
+      renderQuestion();
+      $("answers").firstElementChild.focus();
+      return;
+    }
+
+    best = Math.max(best, score);
+    storage.set("netspace-best", best);
+    $("bestScore").textContent = best;
+    $("quizPlay").hidden = true;
+    $("quizResult").hidden = false;
+    $("finalScore").textContent = `${score} / ${questions.length}`;
+    $("resultTitle").textContent =
+      score === 5 ? "ยอดเยี่ยม! เข้าใจครบทุกข้อ" :
+      score >= 3 ? "ทำได้ดี! อีกนิดก็ครบแล้ว" : "เริ่มต้นได้ดี มาทบทวนกันต่อ";
+    $("restartQuiz").focus();
+  };
+
+  $("restartQuiz").onclick = () => {
+    questionIndex = 0;
+    score = 0;
+    $("quizPlay").hidden = false;
+    $("quizResult").hidden = true;
+    renderQuestion();
+    $("answers").firstElementChild.focus();
+  };
+
+  renderQuestion();
+})();
+</script>
+
+<!-- ===================== THREE.JS MODEL ===================== -->
+<script type="module">
+const loading = document.getElementById("modelLoading");
+
+async function initModel() {
+  const [
+    THREE,
+    { OrbitControls },
+    { RoundedBoxGeometry },
+    { RoomEnvironment }
+  ] = await Promise.all([
+    import("three"),
+    import("three/addons/controls/OrbitControls.js"),
+    import("three/addons/geometries/RoundedBoxGeometry.js"),
+    import("three/addons/environments/RoomEnvironment.js")
+  ]);
+
+  const $ = id => document.getElementById(id);
+  const mount = $("threeMount");
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color("#e5ebf1");
+
+  const camera = new THREE.PerspectiveCamera(38, 1, .1, 100);
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.6));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.1;
+  renderer.domElement.setAttribute("role", "img");
+  renderer.domElement.setAttribute("aria-label", "โมเดลเราเตอร์สามมิติ เลือกชิ้นส่วนได้จากปุ่มด้านข้าง");
+  mount.appendChild(renderer.domElement);
+
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const room = new RoomEnvironment();
+  const environment = pmrem.fromScene(room, .04);
+  scene.environment = environment.texture;
+  room.dispose();
+  pmrem.dispose();
+
+  scene.add(new THREE.HemisphereLight("#ffffff", "#8a99ad", 1.7));
+
+  const key = new THREE.DirectionalLight("#fff6e9", 3.4);
+  key.position.set(5, 12, 7);
+  key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024);
+  Object.assign(key.shadow.camera, {
+    left: -10, right: 10, top: 10, bottom: -10, near: .5, far: 40
+  });
+  key.shadow.normalBias = .025;
+  scene.add(key);
+
+  const rim = new THREE.DirectionalLight("#c1efff", 1.8);
+  rim.position.set(-7, 6, -5);
+  scene.add(rim);
+
+  const material = (color, metalness = 0, roughness = .5) =>
+    new THREE.MeshStandardMaterial({ color, metalness, roughness });
+
+  const mats = {
+    shell: material("#242d3b", .12, .4),
+    base: material("#344052", .1, .55),
+    black: material("#0a111b", .1, .62),
+    pcb: material("#176b49", .12, .5),
+    metal: material("#b4c2ce", .88, .26),
+    gold: material("#d6b66b", .75, .32),
+    chip: material("#182333", .2, .45)
+  };
+
+  const ground = new THREE.Mesh(
+    new THREE.PlaneGeometry(100, 100),
+    material("#e5ebf1", 0, .95)
+  );
+  ground.rotation.x = -Math.PI / 2;
+  ground.position.y = -.15;
+  ground.receiveShadow = true;
+  scene.add(ground);
+
+  const pedestal = new THREE.Mesh(
+    new THREE.CylinderGeometry(5.1, 5.2, .12, 80),
+    material("#d5dfe8", .12, .6)
+  );
+  pedestal.position.y = -.07;
+  pedestal.receiveShadow = true;
+  scene.add(pedestal);
+
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.target.set(0, 1.65, 0);
+  controls.enableDamping = !reducedMotion;
+  controls.enablePan = false;
+  controls.minDistance = 9;
+  controls.maxDistance = 33;
+  controls.minPolarAngle = .04;
+  controls.maxPolarAngle = Math.PI / 2 - .03;
+  controls.autoRotateSpeed = .6;
+
+  const root = new THREE.Group();
+  scene.add(root);
+
+  const definitions = [
+    {
+      id: "cover", name: "ฝาครอบตัวเครื่อง", color: "#9aaec4",
+      offset: [0, 3.9, 0],
+      info: "ปกป้องชิ้นส่วนภายใน และมีบริเวณระบายอากาศ รูปแบบตัวเครื่องแตกต่างกันในแต่ละรุ่น"
+    },
+    {
+      id: "sink", name: "ฮีตซิงก์", color: "#c5d7e5",
+      offset: [0, 2.7, 0],
+      info: "โลหะที่รับและกระจายความร้อนจากชิป ครีบเพิ่มพื้นที่ผิวเพื่อช่วยระบายความร้อน"
+    },
+    {
+      id: "cpu", name: "ชิปประมวลผล", color: "#bda1fa",
+      offset: [0, 1.9, 0],
+      info: "ประมวลผลระบบและจัดการการส่งต่อข้อมูล บางรุ่นใช้ชิปที่รวมหลายหน้าที่ไว้ด้วยกัน"
+    },
+    {
+      id: "board", name: "แผงวงจรหลัก", color: "#69d9a4",
+      offset: [0, 1, 0],
+      info: "เชื่อมต่อวงจรประมวลผล หน่วยความจำ และระบบจ่ายไฟ ลายวงจรในภาพเป็นเพียงภาพจำลอง"
+    },
+    {
+      id: "ports", name: "พอร์ต Ethernet", color: "#e7c27a",
+      offset: [0, .5, -1],
+      info: "เชื่อมต่อสายเครือข่าย WAN มักใช้เชื่อมเครือข่ายภายนอก ส่วน LAN ใช้เชื่อมอุปกรณ์ภายใน"
+    },
+    {
+      id: "antennas", name: "เสาอากาศ Wi-Fi", color: "#75d5f2",
+      offset: [0, .8, 0],
+      info: "รับและส่งคลื่นวิทยุ เสาอาจอยู่ภายนอกหรือภายใน จำนวนเสาไม่ได้ระบุความเร็วโดยตรง"
+    },
+    {
+      id: "base", name: "ฐานและโครงเครื่อง", color: "#8b9bb0",
+      offset: [0, 0, 0],
+      info: "รองรับแผงวงจรและส่วนประกอบ มีจุดยึดและขารองเพื่อให้วางอุปกรณ์ได้มั่นคง"
+    }
+  ];
+
+  const parts = {};
+  definitions.forEach(d => {
+    const group = new THREE.Group();
+    root.add(group);
+    parts[d.id] = { ...d, group, move: new THREE.Vector3(...d.offset) };
+  });
+
+  function box(parent, w, h, depth, x, y, z, mat, radius = .025) {
+    const geometry = radius
+      ? new RoundedBoxGeometry(w, h, depth, 2, Math.min(radius, w/2, h/2, depth/2))
+      : new THREE.BoxGeometry(w, h, depth);
+    const mesh = new THREE.Mesh(geometry, mat);
+    mesh.position.set(x, y, z);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    parent.add(mesh);
+    return mesh;
+  }
+
+  function cylinder(parent, radius, height, x, y, z, mat) {
+    const mesh = new THREE.Mesh(
+      new THREE.CylinderGeometry(radius, radius, height, 16), mat
+    );
+    mesh.position.set(x, y, z);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    parent.add(mesh);
+    return mesh;
+  }
+
+  function label(parent, text, x, y, z, width, height, color) {
+    const c = document.createElement("canvas");
+    c.width = 1024; c.height = 256;
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = color;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.font = "700 76px sans-serif";
+    ctx.fillText(text, 512, 128);
+    const texture = new THREE.CanvasTexture(c);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    const mesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(width, height),
+      new THREE.MeshBasicMaterial({
+        map: texture, transparent: true, depthWrite: false
+      })
+    );
+    mesh.rotation.x = -Math.PI / 2;
+    mesh.position.set(x, y, z);
+    parent.add(mesh);
+  }
+
+  // Base
+  const base = parts.base.group;
+  box(base, 6.6, .17, 4.1, 0, .18, 0, mats.base, .07);
+  box(base, 6.6, .55, .12, 0, .52, 2, mats.base);
+  box(base, 6.6, .55, .12, 0, .52, -2, mats.base);
+  box(base, .12, .55, 4, -3.24, .52, 0, mats.base);
+  box(base, .12, .55, 4, 3.24, .52, 0, mats.base);
+
+  for (const x of [-2.7, 2.7]) {
+    for (const z of [-1.5, 1.5]) {
+      cylinder(base, .14, .1, x, .04, z, mats.black);
+      cylinder(base, .08, .12, x, .3, z, mats.metal);
+    }
+  }
+
+  const ledMat = new THREE.MeshStandardMaterial({
+    color: "#9ceeff", emissive: "#36bcde", emissiveIntensity: 1.6
+  });
+  for (let i = 0; i < 5; i++) {
+    const led = new THREE.Mesh(new THREE.SphereGeometry(.032, 10, 8), ledMat);
+    led.position.set(-.5 + i * .25, .55, 2.07);
+    base.add(led);
+  }
+
+  // PCB and smaller components
+  const board = parts.board.group;
+  box(board, 6, .065, 3.45, 0, .36, 0, mats.pcb);
+
+  for (let i = 0; i < 13; i++) {
+    box(board, .014, .006, .85, -2.5 + i * .4, .397, .55, mats.gold, 0);
+    box(board, .22, .006, .014, -2.4 + i * .4, .397, .975, mats.gold, 0);
+  }
+
+  for (let i = 0; i < 6; i++) {
+    const x = .55 + (i % 3) * .6;
+    const z = -.65 + Math.floor(i / 3) * .9;
+    box(board, .4, .12, .48, x, .46, z, mats.chip);
+    for (let p = 0; p < 4; p++) {
+      for (const side of [-1, 1]) {
+        box(board, .07, .024, .025, x + side * .22, .41, z - .16 + p * .1, mats.metal, 0);
+      }
+    }
+  }
+
+  for (let i = 0; i < 5; i++) {
+    const x = -2.45 + i * .34;
+    cylinder(board, .09, .25, x, .52, -.85, mats.black);
+    cylinder(board, .086, .014, x, .652, -.85, mats.metal);
+  }
+
+  for (const x of [-2.7, 2.7]) {
+    for (const z of [-1.4, 1.4]) {
+      cylinder(board, .09, .012, x, .404, z, mats.gold);
+      cylinder(board, .038, .014, x, .412, z, mats.black);
+    }
+  }
+
+  label(board, "NETSPACE / PCB", 0, .404, 1.2, 1.8, .32, "#c6e6d6");
+
+  // CPU
+  const cpu = parts.cpu.group;
+  box(cpu, 1.12, .12, 1.03, -.85, .47, -.1, mats.chip);
+  for (let i = 0; i < 10; i++) {
+    for (const side of [-1, 1]) {
+      box(cpu, .1, .022, .027, -.85 + side * .58, .43, -.5 + i * .085, mats.metal, 0);
+    }
+  }
+  label(cpu, "NETWORK SoC", -.85, .533, -.1, .9, .2, "#c7d4df");
+
+  // Heat sink
+  const sink = parts.sink.group;
+  box(sink, 1.3, .08, 1.2, -.85, .58, -.1, mats.metal);
+  for (let i = 0; i < 10; i++) {
+    box(sink, .045, .2, 1.14, -1.39 + i * .12, .72, -.1, mats.metal, .005);
+  }
+
+  // Ports with visible openings
+  const ports = parts.ports.group;
+  for (let i = 0; i < 5; i++) {
+    const group = new THREE.Group();
+    group.position.set(-1.65 + i * .73, .55, -1.92);
+    ports.add(group);
+    const frame = i === 0 ? material("#538bae", .6, .3) : mats.metal;
+
+    box(group, .65, .065, .48, 0, .2, 0, frame);
+    box(group, .65, .065, .48, 0, -.2, 0, frame);
+    box(group, .06, .34, .48, -.295, 0, 0, frame);
+    box(group, .06, .34, .48, .295, 0, 0, frame);
+    box(group, .52, .3, .04, 0, 0, .13, mats.black, 0);
+
+    for (let pin = 0; pin < 8; pin++) {
+      box(group, .022, .016, .2, -.2 + pin * .056, -.07, -.02, mats.gold, 0);
+    }
+  }
+
+  const power = cylinder(ports, .14, .24, 2.4, .54, -2, mats.black);
+  power.rotation.x = Math.PI / 2;
+  const powerPin = cylinder(ports, .043, .025, 2.4, .54, -2.13, mats.metal);
+  powerPin.rotation.x = Math.PI / 2;
+
+  // Four antennas
+  const antennas = parts.antennas.group;
+  for (const side of [-1, 1]) {
+    for (const front of [-1, 1]) {
+      const pivot = new THREE.Group();
+      pivot.position.set(side * 3.36, .67, front * 1.35);
+      antennas.add(pivot);
+      cylinder(pivot, .11, .18, 0, .1, 0, mats.metal);
+      const mast = new THREE.Group();
+      mast.position.y = .2;
+      mast.rotation.z = -side * .18;
+      mast.rotation.x = front * .08;
+      pivot.add(mast);
+      box(mast, .21, 1.85, .28, 0, .925, 0, mats.shell, .065);
+      box(mast, .22, .12, .29, 0, .06, 0, mats.black);
+    }
+  }
+
+  // Cover
+  const cover = parts.cover.group;
+  box(cover, 6.7, .17, 4.2, 0, .93, 0, mats.shell, .075);
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < 14; i++) {
+      box(cover, .045, .004, 1.55, side * (1.2 + i * .12), 1.017, -.2, mats.black, 0);
+    }
+  }
+  label(cover, "NETSPACE", 0, 1.022, .12, 1.7, .42, "#dce8f0");
+  label(cover, "W I - F I   R O U T E R", 0, 1.023, .56, 1.5, .22, "#9ab0c4");
+
+  // Isolated materials for selection and transparency
+  definitions.forEach(d => {
+    parts[d.id].group.traverse(object => {
+      if (!object.isMesh) return;
+      object.userData.part = d.id;
+      object.material = object.material.clone();
+      const m = object.material;
+      object.userData.original = {
+        opacity: m.opacity,
+        transparent: m.transparent,
+        depthWrite: m.depthWrite,
+        emissive: m.emissive?.clone()
+      };
+    });
+  });
+
+  let selected = "cover";
+  let xray = false;
+  let exploded = 0;
+  let targetExploded = 0;
+  let cameraGoal = null;
+  let visible = false;
+
+  function refreshMaterials() {
+    definitions.forEach(d => {
+      parts[d.id].group.traverse(object => {
+        if (!object.isMesh) return;
+        const m = object.material;
+        const original = object.userData.original;
+        const transparent = xray && ["cover", "base"].includes(d.id);
+        m.opacity = transparent ? .16 : original.opacity;
+        m.transparent = transparent || original.transparent;
+        m.depthWrite = transparent ? false : original.depthWrite;
+        object.castShadow = !transparent;
+        if (m.emissive && original.emissive) {
+          m.emissive.copy(original.emissive);
+          if (d.id === selected && !transparent) {
+            m.emissive.add(new THREE.Color("#073749"));
+          }
+        }
+        m.needsUpdate = true;
+      });
+    });
+  }
+
+  function setExplode(value) {
+    targetExploded = value / 100;
+    $("explodeRange").value = value;
+    $("explodeValue").textContent = `${value}%`;
+    $("explodeButton").textContent = value > 0 ? "ประกอบกลับ" : "แยกชิ้นส่วน";
+  }
+
+  function selectPart(id, autoOpen = false) {
+    selected = id;
+    $("partName").textContent = parts[id].name;
+    $("partInfo").textContent = parts[id].info;
+    $("partsList").querySelectorAll("button").forEach(button => {
+      button.setAttribute("aria-pressed", String(button.dataset.part === id));
+    });
+
+    if (autoOpen && ["sink", "cpu", "board"].includes(id) && !xray) {
+      setExplode(100);
+    }
+    refreshMaterials();
+  }
+
+  definitions.forEach(d => {
+    const button = document.createElement("button");
+    button.dataset.part = d.id;
+    button.innerHTML = `<i style="background:${d.color}"></i>${d.name}`;
+    button.onclick = () => selectPart(d.id, true);
+    $("partsList").appendChild(button);
+  });
+
+  $("explodeRange").oninput = event => setExplode(Number(event.target.value));
+  $("explodeButton").onclick = () => setExplode(targetExploded > 0 ? 0 : 100);
+
+  $("xrayButton").onclick = event => {
+    xray = !xray;
+    event.currentTarget.setAttribute("aria-pressed", String(xray));
+    refreshMaterials();
+  };
+
+  $("rotateButton").onclick = event => {
+    controls.autoRotate = !controls.autoRotate;
+    cameraGoal = null;
+    event.currentTarget.setAttribute("aria-pressed", String(controls.autoRotate));
+  };
+
+  // Pointer picking
+  const raycaster = new THREE.Raycaster();
+  const pointer = new THREE.Vector2();
+  const activePointers = new Set();
+  let press = null;
+
+  renderer.domElement.addEventListener("pointerdown", event => {
+    activePointers.add(event.pointerId);
+    if (activePointers.size === 1 && event.isPrimary) {
+      press = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    } else {
+      press = null;
+    }
+  });
+
+  function cancelPointer(event) {
+    activePointers.delete(event.pointerId);
+    press = null;
+  }
+
+  renderer.domElement.addEventListener("pointercancel", cancelPointer);
+
+  renderer.domElement.addEventListener("pointerup", event => {
+    activePointers.delete(event.pointerId);
+    if (!press || press.id !== event.pointerId) return;
+
+    const moved = Math.hypot(event.clientX - press.x, event.clientY - press.y);
+    press = null;
+    if (moved > 5) return;
+
+    const rect = renderer.domElement.getBoundingClientRect();
+    pointer.set(
+      (event.clientX - rect.left) / rect.width * 2 - 1,
+      -(event.clientY - rect.top) / rect.height * 2 + 1
+    );
+    raycaster.setFromCamera(pointer, camera);
+
+    const hit = raycaster.intersectObject(root, true).find(item => {
+      const id = item.object.userData.part;
+      return id && !(xray && ["cover", "base"].includes(id));
+    });
+    if (hit) selectPart(hit.object.userData.part);
+  });
+
+  function setView(kind, instant = false) {
+    controls.autoRotate = false;
+    $("rotateButton").setAttribute("aria-pressed", "false");
+    const distance = Math.max(17, 15 / camera.aspect);
+    const direction = kind === "top"
+      ? new THREE.Vector3(.01, 1, .01)
+      : kind === "rear"
+      ? new THREE.Vector3(-.1, .35, -1)
+      : new THREE.Vector3(.7, .48, 1);
+
+    cameraGoal = direction.normalize().multiplyScalar(distance).add(controls.target);
+    if (instant || reducedMotion) {
+      camera.position.copy(cameraGoal);
+      cameraGoal = null;
+      controls.update();
+    }
+  }
+
+  $("viewHome").onclick = () => setView("home");
+  $("viewTop").onclick = () => setView("top");
+  $("viewRear").onclick = () => setView("rear");
+  controls.addEventListener("start", () => { cameraGoal = null; });
+
+  function zoom(factor) {
+    cameraGoal = null;
+    const delta = camera.position.clone().sub(controls.target);
+    delta.setLength(THREE.MathUtils.clamp(
+      delta.length() * factor, controls.minDistance, controls.maxDistance
+    ));
+    camera.position.copy(controls.target).add(delta);
+    controls.update();
+  }
+  $("zoomIn").onclick = () => zoom(.86);
+  $("zoomOut").onclick = () => zoom(1.16);
+
+  function resize() {
+    const { width, height } = mount.getBoundingClientRect();
+    if (!width || !height) return;
+    camera.aspect = width / height;
+    camera.updateProjectionMatrix();
+    renderer.setSize(width, height);
+  }
+
+  new ResizeObserver(resize).observe(mount);
+  resize();
+  setView("home", true);
+  selectPart("cover");
+
+  new IntersectionObserver(entries => {
+    visible = entries[0].isIntersecting;
+  }, { rootMargin: "150px" }).observe(mount);
+
+  const clock = new THREE.Clock();
+  renderer.setAnimationLoop(() => {
+    const dt = Math.min(clock.getDelta(), .05);
+    if (!visible || document.hidden) return;
+
+    const ease = reducedMotion ? 1 : 1 - Math.exp(-7 * dt);
+    exploded += (targetExploded - exploded) * ease;
+
+    definitions.forEach(d => {
+      parts[d.id].group.position.copy(parts[d.id].move).multiplyScalar(exploded);
+    });
+
+    if (cameraGoal) {
+      camera.position.lerp(cameraGoal, ease);
+      if (camera.position.distanceTo(cameraGoal) < .01) {
+        camera.position.copy(cameraGoal);
+        cameraGoal = null;
+      }
+    }
+
+    controls.update(dt);
+    renderer.render(scene, camera);
+  });
+
+  loading.hidden = true;
+}
+
+initModel().catch(error => {
+  console.error(error);
+  loading.textContent =
+    "เปิดโมเดล 3 มิติไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ต " +
+    "และใช้เบราว์เซอร์ที่รองรับ WebGL 2 ผ่าน GitHub Pages หรือ Live Server " +
+    "ส่วนอุปกรณ์ การจำลอง และแบบทดสอบยังใช้งานได้";
+
+  document.querySelectorAll(".lab-panel button, .lab-panel input, .stage-controls button")
+    .forEach(control => control.disabled = true);
+});
+</script>
+</body>
+</html>
